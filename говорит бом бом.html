@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>ХС Портал | Бом бом + Комьюнити</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Montserrat:wght@300;400;500;600;700&family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0f0f11;
+            --bg-card: #1a1a1f;
+            --accent: #ff8c42;
+            --text-primary: #ededee;
+            --text-secondary: #a1a1aa;
+            --border: #2a2a30;
+            --font-family: 'Inter', sans-serif;
+        }
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            padding: 2rem 1rem 4rem;
+            transition: background 0.2s;
+        }
+        .container { max-width: 1300px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 3rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+        .header h1 { font-size: 2rem; font-weight: 600; background: linear-gradient(135deg, var(--accent), #ffb347); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .header p { color: var(--text-secondary); font-size: 0.9rem; }
+        
+        /* табы главной страницы */
+        .main-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+        .main-tab-btn { background: transparent; border: none; padding: 0.6rem 1.2rem; font-size: 0.95rem; font-weight: 500; color: var(--text-secondary); cursor: pointer; border-radius: 2rem; transition: 0.2s; }
+        .main-tab-btn:hover { color: var(--accent); background: rgba(255, 140, 66, 0.1); }
+        .main-tab-btn.active { color: var(--accent); background: rgba(255, 140, 66, 0.15); }
+        
+        /* сетка карточек (вкладки и игры) */
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.2rem; }
+        .card { background: var(--bg-card); border-radius: 1rem; padding: 1.2rem; border: 1px solid var(--border); transition: 0.2s; text-decoration: none; color: inherit; display: flex; align-items: center; gap: 1rem; cursor: pointer; }
+        .card:hover { transform: translateY(-3px); border-color: var(--accent); }
+        .card-icon { font-size: 2rem; min-width: 50px; text-align: center; }
+        .card-content { flex: 1; }
+        .card-title { font-weight: 600; font-size: 1.1rem; margin-bottom: 0.3rem; }
+        .card-desc { font-size: 0.8rem; color: var(--text-secondary); }
+        
+        /* стили для мини-игр */
+        .game-area { margin-top: 1rem; padding: 1rem; background: var(--bg-primary); border-radius: 1rem; }
+        .game-btn { background: var(--accent); border: none; padding: 0.5rem 1rem; border-radius: 2rem; color: #0f0f11; font-weight: bold; cursor: pointer; margin: 0.3rem; }
+        .game-result { margin-top: 0.5rem; color: var(--accent); }
+        
+        /* комьюнити блок */
+        .community-wall { background: var(--bg-card); border-radius: 1.5rem; padding: 1rem; margin-top: 1rem; }
+        .post { border-bottom: 1px solid var(--border); padding: 1rem; margin-bottom: 1rem; }
+        .post img, .post video { max-width: 100%; max-height: 200px; border-radius: 0.8rem; margin-top: 0.5rem; }
+        .post-form { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+        .post-form input, .post-form textarea { background: var(--bg-primary); border: 1px solid var(--border); border-radius: 0.8rem; padding: 0.6rem; color: var(--text-primary); font-family: var(--font-family); }
+        
+        /* админ-панель */
+        .admin-panel { margin-top: 3rem; background: var(--bg-card); border-radius: 1.5rem; padding: 1.5rem; border: 1px solid var(--border); display: none; }
+        .admin-panel.show { display: block; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; }
+        .admin-title { font-size: 1.3rem; font-weight: 600; color: var(--accent); }
+        .admin-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; }
+        .btn { background: var(--accent); border: none; padding: 0.5rem 1rem; border-radius: 2rem; color: #0f0f11; font-weight: 600; cursor: pointer; }
+        .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+        .btn-danger { background: #dc2626; color: white; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { display: block; margin-bottom: 0.3rem; font-size: 0.85rem; color: var(--text-secondary); }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.6rem; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 0.8rem; color: var(--text-primary); }
+        .tabs-admin { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .admin-tab-btn { background: transparent; border: none; padding: 0.4rem 1rem; border-radius: 2rem; color: var(--text-secondary); cursor: pointer; }
+        .admin-tab-btn.active { background: var(--accent); color: #0f0f11; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .item-list { max-height: 300px; overflow-y: auto; }
+        .list-item { background: var(--bg-primary); margin-bottom: 0.5rem; padding: 0.8rem; border-radius: 0.8rem; display: flex; justify-content: space-between; align-items: center; }
+        
+        .footer { text-align: center; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.75rem; }
+        .login-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+        .login-box { background: var(--bg-card); padding: 2rem; border-radius: 1.5rem; width: 300px; text-align: center; }
+        @media (max-width: 700px) { .cards-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1 id="siteTitle">🐾 ХС Портал</h1>
+        <p id="siteDesc">Навигация + Игры + Комьюнити</p>
+    </div>
+
+    <!-- главные вкладки сайта -->
+    <div class="main-tabs" id="mainTabs">
+        <button class="main-tab-btn active" data-main-tab="links">📁 Ссылки</button>
+        <button class="main-tab-btn" data-main-tab="games">🎮 Бом бом (игры)</button>
+        <button class="main-tab-btn" data-main-tab="community">💬 Комьюнити</button>
+    </div>
+
+    <!-- контент вкладки "Ссылки" (ваши старые карточки) -->
+    <div id="linksTab" class="main-tab-content active">
+        <div class="tabs" id="tabsContainer"></div>
+        <div class="cards-grid" id="cardsContainer"></div>
+    </div>
+
+    <!-- контент вкладки "Бом бом" (игры) -->
+    <div id="gamesTab" class="main-tab-content" style="display:none;">
+        <div class="cards-grid" id="gamesContainer"></div>
+    </div>
+
+    <!-- контент вкладки "Комьюнити" -->
+    <div id="communityTab" class="main-tab-content" style="display:none;">
+        <div class="community-wall">
+            <div class="post-form">
+                <input type="text" id="communityName" placeholder="Ваше имя">
+                <textarea id="communityMsg" rows="2" placeholder="Что хотите сказать?"></textarea>
+                <input type="text" id="communityMedia" placeholder="Ссылка на фото/видео (опционально)">
+                <button id="publishPostBtn" class="btn">📤 Опубликовать</button>
+            </div>
+            <div id="communityPosts"></div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <button id="adminLoginBtn" class="btn btn-outline" style="background:transparent;">🔒 Вход для администратора</button>
+    </div>
+
+    <!-- админ-панель -->
+    <div class="admin-panel" id="adminPanel">
+        <div class="admin-header">
+            <span class="admin-title">⚙️ Админ-панель ХС</span>
+            <div class="admin-actions">
+                <button id="exportBtn" class="btn">📤 Экспорт</button>
+                <button id="importBtn" class="btn">📥 Импорт</button>
+                <button id="closeAdminBtn" class="btn-outline btn">✖️ Закрыть</button>
+            </div>
+        </div>
+        <div class="tabs-admin">
+            <button class="admin-tab-btn active" data-tab="tabs-manager">📁 Вкладки (ссылки)</button>
+            <button class="admin-tab-btn" data-tab="games-manager">🎮 Бом бом (создавать игры)</button>
+            <button class="admin-tab-btn" data-tab="style-manager">🎨 Стили</button>
+            <button class="admin-tab-btn" data-tab="community-manager">💬 Комьюнити (модерация)</button>
+        </div>
+        
+        <!-- управление вкладками (ссылки) -->
+        <div id="tabs-manager" class="tab-content active">
+            <div class="form-group"><label>Новая вкладка</label><input type="text" id="newTabName"><button id="addTabBtn" class="btn">➕ Добавить</button></div>
+            <div class="item-list" id="tabList"></div>
+        </div>
+        
+        <!-- Управление играми (БОМ БОМ) - админ создаёт любые мини-игры -->
+        <div id="games-manager" class="tab-content">
+            <div class="form-group"><label>Название игры</label><input type="text" id="newGameName" placeholder="Например: Кот-предсказатель"></div>
+            <div class="form-group"><label>Тип игры</label>
+                <select id="gameType">
+                    <option value="antistress">Антистресс (кот говорит фразы)</option>
+                    <option value="fortune">Предсказатель</option>
+                    <option value="clicker">Кликер (счётчик)</option>
+                    <option value="whisper">Шёпот кота (текст при наведении)</option>
+                    <option value="lottery">Лотерея</option>
+                    <option value="advice">Совет дня</option>
+                </select>
+            </div>
+            <div class="form-group"><label>Иконка (Font Awesome)</label><input type="text" id="newGameIcon" value="fa-solid fa-gamepad"></div>
+            <div class="form-group"><label>Описание</label><input type="text" id="newGameDesc"></div>
+            <button id="addGameBtn" class="btn">➕ Создать игру</button>
+            <hr style="margin:1rem 0; border-color:var(--border);">
+            <div class="item-list" id="gamesList"></div>
+        </div>
+        
+        <!-- Стилизация -->
+        <div id="style-manager" class="tab-content">
+            <div class="form-group"><label>Фон страницы</label><input type="color" id="bgPrimary" value="#0f0f11"></div>
+            <div class="form-group"><label>Цвет карточек</label><input type="color" id="bgCard" value="#1a1a1f"></div>
+            <div class="form-group"><label>Акцентный цвет</label><input type="color" id="accentColor" value="#ff8c42"></div>
+            <div class="form-group"><label>Шрифт</label><select id="fontSelect"><option value="'Inter', sans-serif">Inter</option><option value="'Roboto', sans-serif">Roboto</option><option value="'Montserrat', sans-serif">Montserrat</option></select></div>
+            <div class="form-group"><label>Заголовок</label><input type="text" id="headerTitle"></div>
+            <div class="form-group"><label>Подзаголовок</label><input type="text" id="headerDesc"></div>
+            <button id="saveStyleBtn" class="btn">💾 Сохранить</button>
+        </div>
+        
+        <!-- Модерация комьюнити (админ может удалять посты) -->
+        <div id="community-manager" class="tab-content">
+            <button id="clearAllPostsBtn" class="btn-danger btn">🗑 Очистить все посты</button>
+            <div class="item-list" id="moderatePostsList"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- ДАННЫЕ ----------
+    let siteData = {
+        tabs: [{ id: "tab1", name: "✨ Главное", order: 0 }],
+        cards: [{ id: "card1", tabId: "tab1", icon: "fa-solid fa-link", title: "Пример ссылки", desc: "Можно менять", url: "https://example.com", order: 0 }],
+        games: [
+            { id: "game1", name: "🐱 Антистресс", type: "antistress", icon: "fa-solid fa-heart", desc: "Кликни на кота", order: 0 },
+            { id: "game2", name: "🔮 Предсказатель", type: "fortune", icon: "fa-solid fa-crystal-ball", desc: "Узнай будущее", order: 0 }
+        ],
+        community: [], // посты: {id, name, message, media, date}
+        styles: { bgPrimary: "#0f0f11", bgCard: "#1a1a1f", accent: "#ff8c42", font: "'Inter', sans-serif", headerTitle: "🐾 ХС Портал", headerDesc: "Навигация + Игры + Комьюнити" },
+        activeTabId: "tab1"
+    };
+    
+    function genId() { return Date.now() + "-" + Math.random().toString(36); }
+    function saveToLocal() { localStorage.setItem("xs_admin_full", JSON.stringify(siteData)); }
+    function loadFromLocal() {
+        const saved = localStorage.getItem("xs_admin_full");
+        if(saved) { siteData = JSON.parse(saved); applyStyles(); renderAll(); }
+        else saveToLocal();
+    }
+    function applyStyles() {
+        document.documentElement.style.setProperty('--bg-primary', siteData.styles.bgPrimary);
+        document.documentElement.style.setProperty('--bg-card', siteData.styles.bgCard);
+        document.documentElement.style.setProperty('--accent', siteData.styles.accent);
+        document.documentElement.style.setProperty('--font-family', siteData.styles.font);
+        document.getElementById('siteTitle').innerText = siteData.styles.headerTitle;
+        document.getElementById('siteDesc').innerText = siteData.styles.headerDesc;
+    }
+    
+    // Рендер вкладок (ссылки)
+    function renderLinks() {
+        const tabsContainer = document.getElementById('tabsContainer');
+        const cardsContainer = document.getElementById('cardsContainer');
+        const sortedTabs = [...siteData.tabs].sort((a,b)=> (a.order||0)-(b.order||0));
+        tabsContainer.innerHTML = '';
+        sortedTabs.forEach(tab => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn' + (siteData.activeTabId === tab.id ? ' active' : '');
+            btn.innerText = tab.name;
+            btn.onclick = () => { siteData.activeTabId = tab.id; renderLinks(); saveToLocal(); };
+            tabsContainer.appendChild(btn);
+        });
+        const activeCards = siteData.cards.filter(c => c.tabId === siteData.activeTabId).sort((a,b)=> (a.order||0)-(b.order||0));
+        cardsContainer.innerHTML = '';
+        activeCards.forEach(card => {
+            const a = document.createElement('a');
+            a.className = 'card'; a.href = card.url; a.target = "_blank";
+            a.innerHTML = `<div class="card-icon"><i class="${card.icon || 'fa-solid fa-link'}"></i></div><div class="card-content"><div class="card-title">${escapeHtml(card.title)}</div><div class="card-desc">${escapeHtml(card.desc || '')}</div></div>`;
+            cardsContainer.appendChild(a);
+        });
+        renderAdminTabsList();
+        renderAdminCardsList();
+    }
+    
+    // Рендер игр (Бом бом) с работающей логикой
+    function renderGames() {
+        const container = document.getElementById('gamesContainer');
+        if(!container) return;
+        const sorted = [...siteData.games].sort((a,b)=> (a.order||0)-(b.order||0));
+        container.innerHTML = '';
+        sorted.forEach((game, idx) => {
+            const gameDiv = document.createElement('div');
+            gameDiv.className = 'card';
+            gameDiv.style.display = 'block';
+            gameDiv.innerHTML = `
+                <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.5rem;">
+                    <div class="card-icon"><i class="${game.icon}"></i></div>
+                    <div class="card-content"><div class="card-title">${escapeHtml(game.name)}</div><div class="card-desc">${escapeHtml(game.desc || '')}</div></div>
+                </div>
+                <div class="game-area" data-game-id="${game.id}" data-game-type="${game.type}">
+                    <div class="game-ui"></div>
+                    <div class="game-result"></div>
+                </div>
+            `;
+            container.appendChild(gameDiv);
+            initGameLogic(gameDiv, game);
+        });
+        renderAdminGamesList();
+    }
+    
+    function initGameLogic(container, game) {
+        const gameArea = container.querySelector('.game-area');
+        const uiDiv = gameArea.querySelector('.game-ui');
+        const resultDiv = gameArea.querySelector('.game-result');
+        if(game.type === 'antistress') {
+            const btn = document.createElement('button'); btn.className = 'game-btn'; btn.innerHTML = '🐱 Нажми на кота';
+            const phrases = ["Ты молодец ✨", "Выдохни ☁️", "Кот обнимает 🧡", "Всё будет хорошо"];
+            btn.onclick = () => { resultDiv.innerHTML = `🐈 ${phrases[Math.floor(Math.random()*phrases.length)]}`; };
+            uiDiv.appendChild(btn);
+        } else if(game.type === 'fortune') {
+            const btn = document.createElement('button'); btn.className = 'game-btn'; btn.innerHTML = '🔮 Узнать предсказание';
+            const fortunes = ["Скоро удача", "Ждёт вкусняшка", "Кот принесёт радость", "День будет тёплым"];
+            btn.onclick = () => { resultDiv.innerHTML = `🔮 ${fortunes[Math.floor(Math.random()*fortunes.length)]}`; };
+            uiDiv.appendChild(btn);
+        } else if(game.type === 'clicker') {
+            let count = 0;
+            const counterSpan = document.createElement('span'); counterSpan.style.marginRight = '10px'; counterSpan.innerText = '0';
+            const btn = document.createElement('button'); btn.className = 'game-btn'; btn.innerHTML = '🐟 Угостить кота';
+            btn.onclick = () => { count++; counterSpan.innerText = count; resultDiv.innerHTML = `🍪 Угощений: ${count}`; };
+            uiDiv.appendChild(counterSpan); uiDiv.appendChild(btn);
+        } else if(game.type === 'whisper') {
+            const catDiv = document.createElement('div'); catDiv.innerHTML = '🐈'; catDiv.style.fontSize = '3rem'; catDiv.style.cursor = 'pointer';
+            const whispers = ["мяу ❤️", "ты классный", "погладь меня", "мурр"];
+            catDiv.onmouseenter = () => { resultDiv.innerHTML = `🤫 ${whispers[Math.floor(Math.random()*whispers.length)]}`; };
+            uiDiv.appendChild(catDiv);
+        } else if(game.type === 'lottery') {
+            const btn = document.createElement('button'); btn.className = 'game-btn'; btn.innerHTML = '🎲 Крутить лотерею';
+            const prizes = ['🍪 Печенька', '🐟 Рыбка', '🧶 Клубок', '💤 5 минут сна'];
+            btn.onclick = () => { resultDiv.innerHTML = `🎉 Выигрыш: ${prizes[Math.floor(Math.random()*prizes.length)]}!`; };
+            uiDiv.appendChild(btn);
+        } else if(game.type === 'advice') {
+            const btn = document.createElement('button'); btn.className = 'game-btn'; btn.innerHTML = '🧡 Получить совет';
+            const advices = ['Погладь кота', 'Выпей чай', 'Улыбнись', 'Отдохни'];
+            btn.onclick = () => { resultDiv.innerHTML = `🧡 Совет: ${advices[Math.floor(Math.random()*advices.length)]}`; };
+            uiDiv.appendChild(btn);
+        }
+    }
+    
+    // Комьюнити (посты)
+    function renderCommunity() {
+        const container = document.getElementById('communityPosts');
+        if(!container) return;
+        container.innerHTML = '';
+        [...siteData.community].reverse().forEach(post => {
+            const postDiv = document.createElement('div');
+            postDiv.className = 'post';
+            postDiv.innerHTML = `<strong>${escapeHtml(post.name || 'Аноним')}</strong> <span style="font-size:0.7rem;">${new Date(post.date).toLocaleString()}</span><br>${escapeHtml(post.message)}`;
+            if(post.media) {
+                if(post.media.match(/\.(jpeg|jpg|gif|png|webp)$/i)) postDiv.innerHTML += `<br><img src="${post.media}" alt="медиа">`;
+                else if(post.media.match(/\.(mp4|webm|mov)$/i)) postDiv.innerHTML += `<br><video controls src="${post.media}"></video>`;
+                else postDiv.innerHTML += `<br><a href="${post.media}" target="_blank">📎 Ссылка</a>`;
+            }
+            container.appendChild(postDiv);
+        });
+        renderModerateList();
+    }
+    function renderModerateList() {
+        const modContainer = document.getElementById('moderatePostsList');
+        if(!modContainer) return;
+        modContainer.innerHTML = '';
+        siteData.community.forEach(post => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `<div><strong>${escapeHtml(post.name)}</strong>: ${escapeHtml(post.message.substring(0,50))}</div><button class="btn-danger btn delete-post" data-id="${post.id}">🗑 Удалить</button>`;
+            modContainer.appendChild(div);
+        });
+        document.querySelectorAll('.delete-post').forEach(btn => {
+            btn.onclick = () => { siteData.community = siteData.community.filter(p => p.id !== btn.getAttribute('data-id')); saveToLocal(); renderCommunity(); };
+        });
+    }
+    
+    function publishPost(name, message, media) {
+        if(!message.trim()) return;
+        siteData.community.push({ id: genId(), name: name.trim() || "Аноним", message: message.trim(), media: media.trim() || null, date: Date.now() });
+        saveToLocal();
+        renderCommunity();
+    }
+    
+    // Админ-панель рендеры
+    function renderAdminTabsList() {
+        const container = document.getElementById('tabList');
+        if(!container) return;
+        container.innerHTML = '';
+        siteData.tabs.forEach(tab => {
+            const div = document.createElement('div'); div.className = 'list-item';
+            div.innerHTML = `<span>📁 ${escapeHtml(tab.name)}</span><div><button class="btn-outline btn edit-tab" data-id="${tab.id}">✏️</button><button class="btn-danger btn delete-tab" data-id="${tab.id}">🗑</button></div>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.edit-tab').forEach(btn => { btn.onclick = () => { const id=btn.getAttribute('data-id'); const newName=prompt("Новое название", siteData.tabs.find(t=>t.id===id).name); if(newName){ siteData.tabs.find(t=>t.id===id).name=newName; saveToLocal(); renderLinks(); } }; });
+        document.querySelectorAll('.delete-tab').forEach(btn => { btn.onclick = () => { if(confirm("Удалить вкладку и карточки?")){ const id=btn.getAttribute('data-id'); siteData.tabs=siteData.tabs.filter(t=>t.id!==id); siteData.cards=siteData.cards.filter(c=>c.tabId!==id); saveToLocal(); renderLinks(); } }; });
+    }
+    function renderAdminCardsList() {
+        const container = document.getElementById('cardsList');
+        if(!container) return;
+        container.innerHTML = '';
+        siteData.cards.forEach(card => {
+            const div = document.createElement('div'); div.className = 'list-item';
+            div.innerHTML = `<div><strong>${escapeHtml(card.title)}</strong><br><small>${card.url}</small></div><div><button class="btn-outline btn edit-card" data-id="${card.id}">✏️</button><button class="btn-danger btn delete-card" data-id="${card.id}">🗑</button></div>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.edit-card').forEach(btn => { btn.onclick = () => { const id=btn.getAttribute('data-id'); const card=siteData.cards.find(c=>c.id===id); if(card){ card.title=prompt("Название",card.title)||card.title; card.url=prompt("URL",card.url)||card.url; saveToLocal(); renderLinks(); } }; });
+        document.querySelectorAll('.delete-card').forEach(btn => { btn.onclick = () => { siteData.cards=siteData.cards.filter(c=>c.id!==btn.getAttribute('data-id')); saveToLocal(); renderLinks(); }; });
+    }
+    function renderAdminGamesList() {
+        const container = document.getElementById('gamesList');
+        if(!container) return;
+        container.innerHTML = '';
+        siteData.games.forEach(game => {
+            const div = document.createElement('div'); div.className = 'list-item';
+            div.innerHTML = `<div><i class="${game.icon}"></i> ${escapeHtml(game.name)} (${game.type})</div><div><button class="btn-danger btn delete-game" data-id="${game.id}">🗑</button></div>`;
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.delete-game').forEach(btn => { btn.onclick = () => { siteData.games=siteData.games.filter(g=>g.id!==btn.getAttribute('data-id')); saveToLocal(); renderGames(); }; });
+    }
+    
+    function renderAll() {
+        renderLinks(); renderGames(); renderCommunity();
+        document.getElementById('cardTabSelect')?.remove(); // не используется
+    }
+    
+    // переключение главных вкладок
+    document.querySelectorAll('.main-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.main-tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            const tabId = btn.getAttribute('data-main-tab');
+            document.getElementById('linksTab').style.display = tabId === 'links' ? 'block' : 'none';
+            document.getElementById('gamesTab').style.display = tabId === 'games' ? 'block' : 'none';
+            document.getElementById('communityTab').style.display = tabId === 'community' ? 'block' : 'none';
+        };
+    });
+    
+    // АДМИН ЛОГИН (пароль ХС)
+    let adminAuth = false;
+    function showAdminLogin() {
+        const overlay = document.createElement('div'); overlay.className = 'login-overlay';
+        overlay.innerHTML = `<div class="login-box"><h3>🔐 Вход</h3><input type="password" id="adminPassword" placeholder="Пароль"><button id="submitAdminPass" class="btn">Войти</button><button id="closeLogin" class="btn-outline btn">Отмена</button></div>`;
+        document.body.appendChild(overlay);
+        document.getElementById('submitAdminPass').onclick = () => {
+            if(document.getElementById('adminPassword').value === "ХС") {
+                document.getElementById('adminPanel').classList.add('show');
+                adminAuth = true; overlay.remove(); renderAdminTabsList(); renderAdminCardsList(); renderAdminGamesList(); renderModerateList();
+                document.getElementById('bgPrimary').value = siteData.styles.bgPrimary;
+                document.getElementById('bgCard').value = siteData.styles.bgCard;
+                document.getElementById('accentColor').value = siteData.styles.accent;
+                document.getElementById('fontSelect').value = siteData.styles.font;
+                document.getElementById('headerTitle').value = siteData.styles.headerTitle;
+                document.getElementById('headerDesc').value = siteData.styles.headerDesc;
+            } else alert("Неверный пароль!");
+        };
+        document.getElementById('closeLogin').onclick = () => overlay.remove();
+    }
+    document.getElementById('adminLoginBtn').onclick = showAdminLogin;
+    document.getElementById('closeAdminBtn').onclick = () => { document.getElementById('adminPanel').classList.remove('show'); adminAuth=false; };
+    
+    // добавление вкладок
+    document.getElementById('addTabBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('newTabName').value.trim();
+        if(name) { siteData.tabs.push({ id: genId(), name, order: siteData.tabs.length }); saveToLocal(); renderLinks(); document.getElementById('newTabName').value=''; }
+    });
+    // добавление карточек (ссылок) через админку упрощённо
+    // добавим простую форму для карточек в админ-панели? добавим сейчас
+    const cardsManagerDiv = document.getElementById('cards-manager');
+    if(cardsManagerDiv && !document.getElementById('quickCardForm')) {
+        const formDiv = document.createElement('div'); formDiv.id = 'quickCardForm'; formDiv.innerHTML = `
+            <div class="form-group"><label>Вкладка</label><select id="cardTabSelectAdmin"></select></div>
+            <div class="form-group"><label>Название</label><input type="text" id="newCardTitle"></div>
+            <div class="form-group"><label>Описание</label><input type="text" id="newCardDesc"></div>
+            <div class="form-group"><label>Ссылка</label><input type="url" id="newCardUrl"></div>
+            <div class="form-group"><label>Иконка</label><input type="text" id="newCardIcon" value="fa-solid fa-link"></div>
+            <button id="quickAddCardBtn" class="btn">➕ Добавить карточку</button><hr>`;
+        cardsManagerDiv.prepend(formDiv);
+        function refreshCardSelect() {
+            const select = document.getElementById('cardTabSelectAdmin');
+            if(select) { select.innerHTML = ''; siteData.tabs.forEach(tab=>{ const opt=document.createElement('option'); opt.value=tab.id; opt.innerText=tab.name; select.appendChild(opt); }); }
+        }
+        document.getElementById('quickAddCardBtn')?.addEventListener('click', () => {
+            const tabId = document.getElementById('cardTabSelectAdmin').value;
+            const title = document.getElementById('newCardTitle').value.trim();
+            const url = document.getElementById('newCardUrl').value.trim();
+            if(title && url) {
+                siteData.cards.push({ id: genId(), tabId, icon: document.getElementById('newCardIcon').value.trim() || "fa-solid fa-link", title, desc: document.getElementById('newCardDesc').value, url, order: siteData.cards.length });
+                saveToLocal(); renderLinks(); document.getElementById('newCardTitle').value=''; document.getElementById('newCardUrl').value='';
+            } else alert("Заполните название и ссылку");
+        });
+        setInterval(refreshCardSelect, 100);
+    }
+    
+    // добавление игры
+    document.getElementById('addGameBtn')?.addEventListener('click', () => {
+        const name = document.getElementById('newGameName').value.trim();
+        if(name) {
+            siteData.games.push({ id: genId(), name, type: document.getElementById('gameType').value, icon: document.getElementById('newGameIcon').value.trim() || "fa-solid fa-gamepad", desc: document.getElementById('newGameDesc').value, order: siteData.games.length });
+            saveToLocal(); renderGames(); document.getElementById('newGameName').value='';
+        }
+    });
+    
+    // стили
+    document.getElementById('saveStyleBtn')?.addEventListener('click', () => {
+        siteData.styles.bgPrimary = document.getElementById('bgPrimary').value;
+        siteData.styles.bgCard = document.getElementById('bgCard').value;
+        siteData.styles.accent = document.getElementById('accentColor').value;
+        siteData.styles.font = document.getElementById('fontSelect').value;
+        siteData.styles.headerTitle = document.getElementById('headerTitle').value;
+        siteData.styles.headerDesc = document.getElementById('headerDesc').value;
+        applyStyles(); saveToLocal(); renderAll();
+    });
+    
+    // комьюнити публикация
+    document.getElementById('publishPostBtn')?.addEventListener('click', () => {
+        publishPost(document.getElementById('communityName').value, document.getElementById('communityMsg').value, document.getElementById('communityMedia').value);
+        document.getElementById('communityMsg').value = ''; document.getElementById('communityMedia').value = '';
+    });
+    document.getElementById('clearAllPostsBtn')?.addEventListener('click', () => { if(confirm("Удалить все посты?")) { siteData.community = []; saveToLocal(); renderCommunity(); } });
+    
+    // экспорт/импорт
+    document.getElementById('exportBtn')?.addEventListener('click', () => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(siteData,null,2)],{type:"application/json"})); a.download="xs_full_backup.json"; a.click(); });
+    document.getElementById('importBtn')?.addEventListener('click', () => { const inp=document.createElement('input'); inp.type='file'; inp.onchange=e=>{ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=ev=>{ siteData=JSON.parse(ev.target.result); saveToLocal(); applyStyles(); renderAll(); alert("Импорт успешен!"); }; reader.readAsText(file); }; inp.click(); });
+    
+    // переключение табов админки
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+        btn.onclick = () => {
+            document.querySelectorAll('.admin-tab-btn').forEach(b=>b.classList.remove('active'));
+            btn.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(tc=>tc.classList.remove('active'));
+            document.getElementById(btn.getAttribute('data-tab')).classList.add('active');
+        };
+    });
+    
+    loadFromLocal();
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+</script>
+</body>
+</html>
